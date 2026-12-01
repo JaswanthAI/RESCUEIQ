@@ -1,0 +1,46 @@
+name: RESCUEIQ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-qa:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system geospatial libraries
+        run: sudo apt-get update && sudo apt-get install -y libgdal-dev gdal-bin libgl1
+      - name: Install backend dependencies
+        run: pip install --upgrade pip && pip install -r requirements.txt
+      - name: Run Ruff lint
+        run: ruff check app
+      - name: Run Bandit SAST
+        run: bandit -r app -q
+      - name: Run Pytest with coverage
+        run: pytest --cov=app --cov-report=term-missing
+
+  frontend-qa:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript & Vite production build
+        run: npm run build
+      - name: Vitest + axe-core accessibility tests
+        run: npm test
