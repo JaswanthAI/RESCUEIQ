@@ -1,0 +1,3 @@
+# Heavy optional: YOLO + ByteTrack (bundled with ultralytics) + OpenCV
+ultralytics>=8.3
+opencv-python-headless>=4.9
