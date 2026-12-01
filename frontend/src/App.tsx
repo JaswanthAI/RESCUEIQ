@@ -56,8 +56,14 @@ function AuthenticatedWorkspace() {
 
   useEffect(() => {
     if (!user) return;
-    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${proto}//${window.location.host}/ws/events`;
+    const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
+    let wsUrl: string;
+    if (apiBase) {
+      wsUrl = `${apiBase.replace(/^http/, "ws").replace(/\/+$/, "")}/ws/events`;
+    } else {
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      wsUrl = `${proto}//${window.location.host}/ws/events`;
+    }
     let ws: WebSocket | null = null;
     try {
       ws = new WebSocket(wsUrl);
